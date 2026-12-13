@@ -3,25 +3,1067 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI and building design: video lessons</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<title>Claude for BIM: what AI can do in Revit today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#fff;--ink:#16201d;--soft:#5b6763;--line:#dfe5e2;--acc:#00463c}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1412;--ink:#e8eeeb;--soft:#9fb0aa;--line:#26302c;--acc:#9fdcb8}}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif}
-header{background:#00463c;color:#fff;padding:40px max(5vw,16px)}
-h1{font:700 clamp(30px,4vw,44px)/1.05 "Inter Tight",Inter,sans-serif;margin:0}
-header p{color:#e6f5c8;margin:10px 0 0;max-width:60ch}
-main{padding:24px max(5vw,16px);max-width:900px}
-a.lesson{display:block;padding:18px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
-a.lesson b{display:block;font-size:20px;color:var(--acc)}
-a.lesson span{color:var(--soft)}
+:root{color-scheme:light dark;
+  --bg:#ffffff;--ink:#16201d;--soft:#5b6763;--line:#dfe5e2;--panel:#f3f6f4;--acc:#00463c;
+  --deep:#00463c;--lime:#e6f5c8;--coral:#ff6f59}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1412;--ink:#e8eeeb;--soft:#9fb0aa;--line:#26302c;--panel:#161d1a;--acc:#9fdcb8}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+
+header{background:var(--deep);color:#fff;padding:20px max(4vw,16px) 22px}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 18px;padding-bottom:2px}
+nav.tabs button{flex:none;background:#ffffff14;color:#e6f5c8;border:1px solid #ffffff33;border-radius:999px;padding:0 16px;min-height:44px;font-weight:500;font-size:15px}
+nav.tabs button:hover{background:#ffffff26}
+nav.tabs button[aria-selected=true]{background:var(--lime);color:#06261f;border-color:var(--lime)}
+header .src{color:var(--lime);font-size:14px;margin:0 0 6px}
+header .src a{color:inherit}
+header h1{font-size:clamp(26px,3.6vw,40px);font-weight:700}
+header p.intro a{color:var(--lime)}
+header p.intro{max-width:72ch;margin:10px 0 0;color:#d9ebe4;font-size:15px}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;padding:20px max(4vw,16px) 48px;max-width:1500px;margin:0 auto}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}}
+
+.stage{background:#000;border-radius:10px;overflow:hidden;position:relative}
+.frame{position:relative;aspect-ratio:16/9}
+.frame>div,.frame iframe{position:absolute;inset:0;width:100%;height:100%}
+.cover{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#00463cee,#001f1aee);color:#fff;text-align:center;padding:20px}
+.cover[hidden]{display:none}
+.cover button{background:var(--lime);color:#06261f;border:0;border-radius:999px;padding:14px 26px;font-weight:600;font-size:17px;min-height:48px}
+.cover small{display:block;margin-top:12px;color:#cfe3db}
+.stage:fullscreen{display:flex;flex-direction:column;justify-content:center}
+
+.bar{background:#0d1714;color:#fff;padding:10px 12px 12px}
+.track{position:relative;height:26px;display:flex;gap:2px;cursor:pointer;touch-action:none}
+.track .seg{position:relative;height:100%;border-radius:3px;overflow:hidden;background:#2b3a35}
+.track .seg.b{background:#24413a}
+.track .seg i{position:absolute;inset:0 auto 0 0;background:var(--lime)}
+.track .seg.b i{background:#9fdcb8}
+.track .seg.on{outline:2px solid var(--coral);outline-offset:1px}
+.track .gap{width:2px}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.row button{background:none;border:0;border-radius:6px;min-width:44px;min-height:40px;padding:0 10px;color:#fff;font-weight:500}
+.row button:hover{background:#ffffff1a}
+.row .time{font-variant-numeric:tabular-nums;font-size:14px;color:#cfe3db;margin-left:4px}
+.row .grow{flex:1}
+.row select{background:#0d1714;color:#fff;border:1px solid #33433e;border-radius:6px;min-height:36px;font-size:14px}
+svg.ic{width:20px;height:20px;fill:currentColor;vertical-align:middle}
+
+.now{margin-top:18px}
+.now .where{color:var(--soft);font-size:14px;margin:0 0 4px}
+.now h2{font-size:clamp(24px,2.6vw,32px)}
+.notes{margin-top:12px;font-size:17px;max-width:72ch;white-space:pre-wrap}
+.terms{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.term{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;max-width:420px}
+.term b{display:block;color:var(--acc)}
+
+aside{align-self:start}
+@media(min-width:961px){aside{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+aside h3{font-size:18px;margin:18px 0 4px}
+aside h3:first-child{margin-top:0}
+aside p.blurb{margin:0 0 8px;color:var(--soft);font-size:14px}
+aside ol{list-style:none;margin:0;padding:0}
+aside li button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:start;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 8px;min-height:44px}
+aside li button:hover{background:var(--panel)}
+aside li.on button[data-i]{background:var(--panel);box-shadow:inset 3px 0 0 var(--coral)}
+aside .n{font-size:13px;color:var(--soft);padding-top:2px;font-variant-numeric:tabular-nums}
+aside .t{font-weight:500;font-size:15px;line-height:1.35}
+aside .d{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums;padding-top:2px}
+aside li{display:flex;align-items:stretch;gap:4px}
+aside li>button[data-i]{flex:1}
+aside li.cut .t,aside li.cut .d{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--coral)}
+aside li.cut em{font-style:normal;font-size:12px;color:var(--coral);text-decoration:none;display:inline-block}
+aside li .tog{flex:none;width:auto;display:block;background:none;border:1px solid var(--line);border-radius:8px;font-size:13px;padding:0 10px;min-height:44px;color:var(--soft)}
+aside .tog:hover{color:var(--ink);border-color:var(--soft)}
+.track .seg.cut{opacity:.35}
+.author .chk{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:44px;color:var(--ink);font-size:16px}
+.author .chk input{width:20px;height:20px}
+aside li.seen .n::after{content:" ✓";color:var(--acc)}
+.total{font-size:14px;color:var(--soft);margin:0 0 12px}
+
+.yt{display:inline-flex;align-items:center;gap:6px;margin-top:14px;color:var(--acc);font-weight:500;min-height:44px}
+.cover .msg{max-width:46ch;margin:0 auto;font-size:16px;color:#e6f5c8}
+.cover .msg a{color:#fff}
+.allnotes{margin-top:28px;border-top:1px solid var(--line);padding-top:8px}
+.allnotes summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.allnotes article{padding:14px 0;border-bottom:1px solid var(--line)}
+.allnotes h3{font-size:20px;margin-top:20px}
+.allnotes h4{font-size:17px;margin:0}
+.allnotes p{margin:6px 0 0;max-width:72ch;white-space:pre-wrap}
+.allnotes a{color:var(--acc)}
+.author{margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
+.author summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.author .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:8px}
+.author label{display:block;font-size:14px;color:var(--soft)}
+.author input,.author textarea{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.author textarea{min-height:140px;margin-top:4px}
+.author .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.author .acts button,.author .grid button{background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:40px;padding:0 12px;margin-top:4px}
+.author .hint{font-size:14px;color:var(--soft);margin:8px 0 0}
 </style>
 </head>
 <body>
-<header><h1>AI and building design</h1><p>Short, curated video lessons on what AI can do with CAD, modeling and BIM.</p></header>
+<header>
+  <nav class="tabs" id="tabs" aria-label="Lessons"></nav>
+  <p class="src" id="src">From <a href="https://www.youtube.com/live/_fHA2bI1nxs">Claude for BIM | BIM Pure Live 117</a> · BIM Pure · 1:20:02 original</p>
+  <h1 id="title">Claude for BIM: what AI can do in Revit today</h1>
+  <p class="intro" id="intro">An architect and BIM specialist who runs BIM Pure walks through where AI stands in late 2026 and then demos Claude driving Revit live. The original video is 80 minutes long and has some repetition and dead time, so I curated it into these segments, and used AI (adding my own emphasis to points I particularly agree with) to generate some brief notes below the video. The original video is here: <a href="https://www.youtube.com/live/_fHA2bI1nxs">Claude for BIM | BIM Pure Live 117</a>.</p>
+</header>
+
 <main>
-<a class="lesson" href="claude-for-bim.html"><b>Claude for BIM: what AI can do in Revit today</b><span>22 clips, about 30 minutes, cut from an 80 minute livestream</span></a>
+  <section>
+    <div class="stage" id="stage">
+      <div class="frame">
+        <div id="yt"></div>
+        <div class="cover" id="cover">
+          <div>
+            <button id="start" type="button">Play the cut</button>
+            <small id="coverInfo"></small>
+          </div>
+        </div>
+      </div>
+      <div class="bar">
+        <div class="track" id="track" title="Click to jump within the cut"></div>
+        <div class="row">
+          <button id="prev" type="button" aria-label="Previous clip"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 18 6v12z"/></svg></button>
+          <button id="play" type="button" aria-label="Play"><svg class="ic" viewBox="0 0 24 24"><path id="playIcon" d="M8 5v14l11-7z"/></svg></button>
+          <button id="next" type="button" aria-label="Next clip"><svg class="ic" viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+          <button id="back" type="button" aria-label="Back 10 seconds">−10s</button>
+          <button id="fwd5" type="button" aria-label="Forward 5 seconds">+5s</button>
+          <button id="fwd10" type="button" aria-label="Forward 10 seconds">+10s</button>
+          <span class="time" id="time">0:00 / 0:00</span>
+          <span class="grow"></span>
+          <select id="rate" aria-label="Playback speed">
+            <option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option>
+          </select>
+          <button id="mute" type="button" aria-label="Mute">Mute</button>
+          <button id="full" type="button" aria-label="Full screen"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="now">
+      <p class="where" id="where"></p>
+      <h2 id="segTitle"></h2>
+      <div class="notes" id="segNotes"></div>
+      <div class="terms" id="segTerms"></div>
+      <a class="yt" id="segYt" href="#" target="_blank" rel="noopener">Open this clip on YouTube ↗</a>
+    </div>
+
+    <details class="allnotes" id="allnotes" open>
+      <summary>All clips and notes on one page</summary>
+      <div id="allBody"><h3>Where things stand</h3><article><h4>1. The old way of working is on its way out</h4><p>The railing chart is the punchline: a whole diagram just to understand one Revit tool&#39;s parameters. The claim is that clicking through menus and sub-menus, pricey modeling plugins, long Dynamo sessions and hand-written scripts are all becoming unnecessary, because you can now describe what you want instead. The presenter says they would not have said this six months earlier.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=165s" target="_blank" rel="noopener">Watch on YouTube from 2:45 to 5:17 ↗</a></article><article><h4>2. What the new way looks like</h4><p>The new skill is directing AI agents rather than knowing where every menu lives. Two points worth pausing on: the impressive one-shot demos you see online are not how real practice works (you build up a model piece by piece, following your office standards), and most firms are still in wait-and-see mode.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=349s" target="_blank" rel="noopener">Watch on YouTube from 5:49 to 8:02 ↗</a></article><article><h4>3. From chatbots to agents</h4><p>The key distinction of the whole video. 2022 to 2025 was mostly plain ChatGPT: a chat window cut off from your other software. 2026 is agents that act inside your apps. The presenter compares it to software engineering, where most programmers no longer type code by hand and instead steer the AI. That same shift is what lets non-programmers build their own Revit tools.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=1885s" target="_blank" rel="noopener">Watch on YouTube from 31:25 to 33:28 ↗</a></article><article><h4>4. You don&#39;t need to shop for AI apps</h4><p>Many &#39;AI for architecture&#39; products are a thin layer over the same few models (Claude or GPT). The advice: connect a general model to the tools you already use (Revit, email, Drive, task tracker) rather than buying a separate app per task. Note the moment where one assistant is asked to check Revit warnings and draft an email about them.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=2584s" target="_blank" rel="noopener">Watch on YouTube from 43:04 to 44:44 ↗</a></article><article><h4>5. Why not Autodesk&#39;s own AI?</h4><p>Autodesk&#39;s assistant only runs in the newest Revit, while most firms are a few versions behind. Their official connection is also deliberately limited: it can&#39;t run code in the model, which is what makes the demos below possible.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=2051s" target="_blank" rel="noopener">Watch on YouTube from 34:11 to 35:31 ↗</a></article><article><h4>6. Sketches as input, and who&#39;s accountable</h4><p>Two ideas that set up the demos. First, you can give the AI drawings and photos, even rough hand sketches, not just typed instructions. Second, AI can&#39;t be held accountable: every AI-assisted task needs a person who owns and checks the result, so judgment and QA matter more, not less.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=553s" target="_blank" rel="noopener">Watch on YouTube from 9:13 to 10:13 ↗</a></article><h3>What it can do</h3><article><h4>7. Sketch to model: the input</h4><p>A deliberately messy hand sketch of a wood-stud wall: an elevation and a plan, scribbled notes, a few dimensions. Part of the test is whether the AI can even read the handwriting.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=950s" target="_blank" rel="noopener">Watch on YouTube from 15:50 to 16:36 ↗</a></article><article><h4>8. The prompt: &#39;ask me questions&#39;</h4><p>The prompt is short: recreate this from the sketch and verify. The useful habit is ending with &#39;ask me questions&#39;, which keeps the AI from charging off in the wrong direction.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=1061s" target="_blank" rel="noopener">Watch on YouTube from 17:41 to 18:45 ↗</a></article><article><h4>9. Claude asks clarifying questions</h4><p>Here it asks things like where the dimension strings start. Answering a few multiple-choice questions is how you steer it.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=1202s" target="_blank" rel="noopener">Watch on YouTube from 20:02 to 20:34 ↗</a></article><article><h4>10. Sketch to model: the result</h4><p>Walls, studs, plywood, and the roof and floor build-ups all came out close to the sketch, including layers that were only scribbled. Not perfect (one stud runs past the grid), but close.
+
+Listen for the remark near the end: AI used to be poor at modeling, and OpenAI&#39;s GPT-6 Astra and Anthropic&#39;s Claude Opus 5.5 are the first models good enough to make this workflow practical. That matters for two reasons. First, this is new as of months, not years. If you tried AI for design work a year ago and were unimpressed, that experience no longer says much about what it can do now. Second, the ability comes from the underlying model, not from any particular app, so it shows up wherever those models are plugged in, and the next generation will likely move the line again. The same two models come up later as the reason photo-to-family started working too.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=1493s" target="_blank" rel="noopener">Watch on YouTube from 24:53 to 26:17 ↗</a></article><article><h4>11. Asking for shop drawings</h4><p>Same conversation, next request: a sheet per wall with a plan, an elevation and a cut list of studs and plates, with dimensions. Plain language, no scripting.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=1727s" target="_blank" rel="noopener">Watch on YouTube from 28:47 to 29:38 ↗</a></article><article><h4>12. It gets better the more you do it</h4><p>Short but important: the first time is slow. The point is to capture what worked so it is faster next time and can be shared with colleagues. That comes back below.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=1857s" target="_blank" rel="noopener">Watch on YouTube from 30:57 to 31:18 ↗</a></article><article><h4>13. Teaching it your office standards</h4><p>How you get your firm&#39;s way of doing things into the AI: keep standards as short plain-text (Markdown) files, one per topic (view naming, sheet naming, schedules...), in a shared folder. The AI reads only the file it needs. PDFs of standards work poorly. Plain files also aren&#39;t tied to one AI vendor.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=2165s" target="_blank" rel="noopener">Watch on YouTube from 36:06 to 39:00 ↗</a></article><article><h4>14. Shop drawings: the result</h4><p>Sheets with elevation, plan and framing. Note the stamp it adds to everything it draws: &#39;AI generated, verify&#39;, with date and name. That&#39;s the presenter&#39;s answer to accountability.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=2358s" target="_blank" rel="noopener">Watch on YouTube from 39:18 to 40:23 ↗</a></article><article><h4>15. Photo to Revit family: the prompt</h4><p>Starting from a photo of an antique bathtub, the request is a Revit family (a reusable object). The prompt specifies a modeling approach and a plan-view symbol, then lets it ask questions again.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=2455s" target="_blank" rel="noopener">Watch on YouTube from 40:55 to 41:58 ↗</a></article><article><h4>16. Photo to family: the result</h4><p>A fair example of a miss: the tub is recognizable but not clean. The takeaway is to steer it and, if you do this often, write a family-creation guide for it to follow.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=2843s" target="_blank" rel="noopener">Watch on YouTube from 47:23 to 48:13 ↗</a></article><article><h4>17. Turning a one-off into a button</h4><p>Probably the most important idea for an office. Working through chat is slow and a bit unpredictable. Once something works, ask the AI to turn it into an ordinary Revit toolbar button. That button runs the same way every time, is fast, and colleagues can use it without having any AI tools themselves.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=2904s" target="_blank" rel="noopener">Watch on YouTube from 48:24 to 49:53 ↗</a></article><article><h4>18. A button that uses AI inside it</h4><p>The reverse idea: a toolbar button that has AI built in. Select a wall type, type &#39;add furring and gypsum on the interior side&#39;, review the preview, apply. A safer way to give a whole office AI help than giving everyone a powerful general agent.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=3018s" target="_blank" rel="noopener">Watch on YouTube from 50:19 to 51:51 ↗</a></article><article><h4>19. Sketching a railing profile</h4><p>An experiment: draw a rough railing cross-section with a few notes and have Revit build the type. (It failed on the live run, see the next clip.) The hope is that this brings back hand sketching.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=3111s" target="_blank" rel="noopener">Watch on YouTube from 51:51 to 53:09 ↗</a></article><article><h4>20. The new shop-drawing button in action</h4><p>The shop-drawing workflow from earlier, now a button the AI wrote: pick a wall, title block, sheet number, scale, and it&#39;s done in seconds.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=3434s" target="_blank" rel="noopener">Watch on YouTube from 57:14 to 58:36 ↗</a></article><article><h4>21. Annotating a floor plan in one click</h4><p>Another button that began as a chat experiment: it annotates a whole floor plan almost instantly. Tasks that need judgment about images still need AI each time; routine ones don&#39;t.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=3680s" target="_blank" rel="noopener">Watch on YouTube from 61:20 to 62:26 ↗</a></article><article><h4>22. Converting old Dynamo scripts</h4><p>If a firm has a library of Dynamo scripts, the AI can convert them into toolbar buttons and fix the missing-package problems along the way, across several Revit versions.</p><a href="https://www.youtube.com/watch?v=_fHA2bI1nxs&amp;t=4537s" target="_blank" rel="noopener">Watch on YouTube from 75:37 to 77:13 ↗</a></article></div>
+    </details>
+
+  </section>
+
+  <aside>
+    <p class="total" id="total"></p>
+    <div id="list"></div>
+  </aside>
 </main>
+
+<script>window.VIEWER = true;
+window.LESSONS = [];
+// One lesson: a YouTube video cut down to a list of segments, each with notes.
+// Times are seconds into the original video. Cut points were picked from the
+// auto-generated captions, so they can be off by a second or two; use author
+// mode in the player to tighten them.
+window.LESSON = {
+  id: "claude-for-bim",
+  tab: "Claude for BIM",
+  title: "Claude for BIM: what AI can do in Revit today",
+  videoId: "_fHA2bI1nxs",
+  source: {
+    title: "Claude for BIM | BIM Pure Live 117",
+    channel: "BIM Pure",
+    url: "https://www.youtube.com/live/_fHA2bI1nxs",
+    length: "1:20:02"
+  },
+  intro:
+    "An architect and BIM specialist who runs BIM Pure walks through where AI stands in late 2026 and then demos Claude driving Revit live. The original video is 80 minutes long and has some repetition and dead time, so I curated it into these segments, and used AI (adding my own emphasis to points I particularly agree with) to generate some brief notes below the video. The original video is here: {link}.",
+  parts: [
+    {
+      id: "state",
+      title: "Where things stand",
+      blurb: "The presenter's read on what changed this year and what it means for how BIM work gets done.",
+      segments: [
+        {
+          id: "old-bim",
+          title: "The old way of working is on its way out",
+          start: 165, end: 316.7,
+          notes:
+            "The railing chart is the punchline: a whole diagram just to understand one Revit tool's parameters. The claim is that clicking through menus and sub-menus, pricey modeling plugins, long Dynamo sessions and hand-written scripts are all becoming unnecessary, because you can now describe what you want instead. The presenter says they would not have said this six months earlier.",
+          terms: ["Revit", "Dynamo", "Plugin"]
+        },
+        {
+          id: "new-bim",
+          title: "What the new way looks like",
+          start: 349, end: 481.9,
+          notes:
+            "The new skill is directing AI agents rather than knowing where every menu lives. Two points worth pausing on: the impressive one-shot demos you see online are not how real practice works (you build up a model piece by piece, following your office standards), and most firms are still in wait-and-see mode.",
+          terms: ["Agent", "Standards"]
+        },
+        {
+          id: "agents",
+          title: "From chatbots to agents",
+          start: 1885, end: 2008,
+          notes:
+            "The key distinction of the whole video. 2022 to 2025 was mostly plain ChatGPT: a chat window cut off from your other software. 2026 is agents that act inside your apps. The presenter compares it to software engineering, where most programmers no longer type code by hand and instead steer the AI. That same shift is what lets non-programmers build their own Revit tools.",
+          terms: ["Agent", "Claude Code"]
+        },
+        {
+          id: "no-apps",
+          title: "You don't need to shop for AI apps",
+          start: 2584, end: 2684.4,
+          notes:
+            "Many 'AI for architecture' products are a thin layer over the same few models (Claude or GPT). The advice: connect a general model to the tools you already use (Revit, email, Drive, task tracker) rather than buying a separate app per task. Note the moment where one assistant is asked to check Revit warnings and draft an email about them.",
+          terms: ["Wrapper", "Connector"]
+        },
+        {
+          id: "autodesk",
+          title: "Why not Autodesk's own AI?",
+          start: 2051.3, end: 2131,
+          notes:
+            "Autodesk's assistant only runs in the newest Revit, while most firms are a few versions behind. Their official connection is also deliberately limited: it can't run code in the model, which is what makes the demos below possible.",
+          terms: ["MCP server"]
+        },
+        {
+          id: "revit-future",
+          title: "Is Revit going away?",
+          start: 1369, end: 1478, demoted: true,
+          notes:
+            "A counterintuitive take: AI may extend Revit's life, because clunky menus matter less when an assistant does the clicking. Firms also have years of families, templates and past projects in Revit, so switching is slow.",
+          terms: ["Family"]
+        },
+        {
+          id: "caveats",
+          title: "Sketches as input, and who's accountable",
+          start: 553, end: 613.4,
+          notes:
+            "Two ideas that set up the demos. First, you can give the AI drawings and photos, even rough hand sketches, not just typed instructions. Second, AI can't be held accountable: every AI-assisted task needs a person who owns and checks the result, so judgment and QA matter more, not less.",
+          terms: []
+        }
+      ]
+    },
+    {
+      id: "demos",
+      title: "What it can do",
+      blurb: "Live demos in Revit, with the installation steps cut out.",
+      segments: [
+        {
+          id: "mcp",
+          title: "How Claude talks to Revit (one idea)",
+          start: 676, end: 708, demoted: true,
+          notes:
+            "The only piece of plumbing worth knowing: an MCP server is like a USB cable between an AI model and an application. With one for Revit, Claude can read the model and make changes in it. Everything after this assumes that connection is in place.",
+          terms: ["MCP server"]
+        },
+        {
+          id: "sketch-in",
+          title: "Sketch to model: the input",
+          start: 950, end: 996,
+          notes:
+            "A deliberately messy hand sketch of a wood-stud wall: an elevation and a plan, scribbled notes, a few dimensions. Part of the test is whether the AI can even read the handwriting.",
+          terms: []
+        },
+        {
+          id: "sketch-prompt",
+          title: "The prompt: 'ask me questions'",
+          start: 1061, end: 1125,
+          notes:
+            "The prompt is short: recreate this from the sketch and verify. The useful habit is ending with 'ask me questions', which keeps the AI from charging off in the wrong direction.",
+          terms: []
+        },
+        {
+          id: "sketch-questions",
+          title: "Claude asks clarifying questions",
+          start: 1202, end: 1234,
+          notes:
+            "Here it asks things like where the dimension strings start. Answering a few multiple-choice questions is how you steer it.",
+          terms: []
+        },
+        {
+          id: "sketch-out",
+          title: "Sketch to model: the result",
+          start: 1493, end: 1577.4,
+          notes:
+            "Walls, studs, plywood, and the roof and floor build-ups all came out close to the sketch, including layers that were only scribbled. Not perfect (one stud runs past the grid), but close.\n\nListen for the remark near the end: AI used to be poor at modeling, and OpenAI's GPT-6 Astra and Anthropic's Claude Opus 5.5 are the first models good enough to make this workflow practical. That matters for two reasons. First, this is new as of months, not years. If you tried AI for design work a year ago and were unimpressed, that experience no longer says much about what it can do now. Second, the ability comes from the underlying model, not from any particular app, so it shows up wherever those models are plugged in, and the next generation will likely move the line again. The same two models come up later as the reason photo-to-family started working too.",
+          terms: []
+        },
+        {
+          id: "shop-ask",
+          title: "Asking for shop drawings",
+          start: 1727, end: 1778,
+          notes:
+            "Same conversation, next request: a sheet per wall with a plan, an elevation and a cut list of studs and plates, with dimensions. Plain language, no scripting.",
+          terms: ["Shop drawings"]
+        },
+        {
+          id: "shop-learn",
+          title: "It gets better the more you do it",
+          start: 1857, end: 1878,
+          notes:
+            "Short but important: the first time is slow. The point is to capture what worked so it is faster next time and can be shared with colleagues. That comes back below.",
+          terms: []
+        },
+        {
+          id: "standards",
+          title: "Teaching it your office standards",
+          start: 2165.5, end: 2340,
+          notes:
+            "How you get your firm's way of doing things into the AI: keep standards as short plain-text (Markdown) files, one per topic (view naming, sheet naming, schedules...), in a shared folder. The AI reads only the file it needs. PDFs of standards work poorly. Plain files also aren't tied to one AI vendor.",
+          terms: ["Markdown", "Standards"]
+        },
+        {
+          id: "shop-out",
+          title: "Shop drawings: the result",
+          start: 2358, end: 2423,
+          notes:
+            "Sheets with elevation, plan and framing. Note the stamp it adds to everything it draws: 'AI generated, verify', with date and name. That's the presenter's answer to accountability.",
+          terms: ["Shop drawings"]
+        },
+        {
+          id: "family-ask",
+          title: "Photo to Revit family: the prompt",
+          start: 2455, end: 2518,
+          notes:
+            "Starting from a photo of an antique bathtub, the request is a Revit family (a reusable object). The prompt specifies a modeling approach and a plan-view symbol, then lets it ask questions again.",
+          terms: ["Family"]
+        },
+        {
+          id: "family-out",
+          title: "Photo to family: the result",
+          start: 2843, end: 2893,
+          notes:
+            "A fair example of a miss: the tub is recognizable but not clean. The takeaway is to steer it and, if you do this often, write a family-creation guide for it to follow.",
+          terms: ["Family"]
+        },
+        {
+          id: "ribbon",
+          title: "Turning a one-off into a button",
+          start: 2904, end: 2993,
+          notes:
+            "Probably the most important idea for an office. Working through chat is slow and a bit unpredictable. Once something works, ask the AI to turn it into an ordinary Revit toolbar button. That button runs the same way every time, is fast, and colleagues can use it without having any AI tools themselves.",
+          terms: ["Ribbon", "Deterministic"]
+        },
+        {
+          id: "ai-button",
+          title: "A button that uses AI inside it",
+          start: 3018.8, end: 3111,
+          notes:
+            "The reverse idea: a toolbar button that has AI built in. Select a wall type, type 'add furring and gypsum on the interior side', review the preview, apply. A safer way to give a whole office AI help than giving everyone a powerful general agent.",
+          terms: []
+        },
+        {
+          id: "sketch-railing",
+          title: "Sketching a railing profile",
+          start: 3111, end: 3189,
+          notes:
+            "An experiment: draw a rough railing cross-section with a few notes and have Revit build the type. (It failed on the live run, see the next clip.) The hope is that this brings back hand sketching.",
+          terms: []
+        },
+        {
+          id: "shop-tool",
+          title: "The new shop-drawing button in action",
+          start: 3434, end: 3516,
+          notes:
+            "The shop-drawing workflow from earlier, now a button the AI wrote: pick a wall, title block, sheet number, scale, and it's done in seconds.",
+          terms: ["Ribbon", "Deterministic"]
+        },
+        {
+          id: "annotate",
+          title: "Annotating a floor plan in one click",
+          start: 3680, end: 3746,
+          notes:
+            "Another button that began as a chat experiment: it annotates a whole floor plan almost instantly. Tasks that need judgment about images still need AI each time; routine ones don't.",
+          terms: ["Deterministic"]
+        },
+        {
+          id: "dynamo",
+          title: "Converting old Dynamo scripts",
+          start: 4537, end: 4633,
+          notes:
+            "If a firm has a library of Dynamo scripts, the AI can convert them into toolbar buttons and fix the missing-package problems along the way, across several Revit versions.",
+          terms: ["Dynamo", "Ribbon"]
+        }
+      ]
+    }
+  ],
+  glossary: {
+    "Revit": "Autodesk's main BIM program: you build a 3D model of the building made of real objects (walls, doors, beams) and the drawings come out of it.",
+    "Family": "A reusable Revit object (a door, a bathtub, a beam) with its own geometry and settings.",
+    "Dynamo": "A visual programming add-on for Revit: you wire boxes together to automate tasks.",
+    "Plugin": "An add-on program that adds tools to Revit.",
+    "Agent": "An AI that can take actions in your software (open files, change a model, send an email), not only chat.",
+    "Claude Code": "Anthropic's agent app. It runs on your own computer and can read and change files there, which is why IT departments are wary of it.",
+    "MCP server": "Model Context Protocol server: a small connector that lets an AI model operate one application, such as Revit or Gmail.",
+    "Connector": "Same idea as an MCP server, as shown in the Claude app's list of connected tools.",
+    "Wrapper": "An app that is mostly a user interface on top of someone else's AI model.",
+    "Standards": "An office's rules for how models and drawings are done: naming, layers, sheet layout and so on.",
+    "Markdown": "Plain text with light formatting (# for headings, - for bullets). Easy for both people and AI to read.",
+    "Shop drawings": "Detailed drawings used to fabricate or build a specific element, here wall framing with a cut list.",
+    "Ribbon": "Revit's toolbar across the top of the window.",
+    "Deterministic": "Gives the same result every time. A normal program is deterministic; a chat with an AI is not."
+  }
+};
+
+window.LESSONS.push(window.LESSON);
+// One lesson: a YouTube video cut down to a list of segments, each with notes.
+// Times are seconds into the original video. Cut points were picked from the
+// auto-generated captions, so they can be off by a second or two; use author
+// mode in the player to tighten them.
+window.LESSON = {
+  id: "claude-in-autocad",
+  tab: "Claude in AutoCAD",
+  title: "Claude in AutoCAD: drafting from drawings",
+  videoId: "VK_O94L0E-g",
+  source: {
+    title: "I Let Claude Opus 5.5 Take Over AutoCAD... Here's What Happened",
+    channel: "TD Vision U",
+    url: "https://www.youtube.com/watch?v=VK_O94L0E-g",
+    length: "37:48"
+  },
+  intro:
+    "An AutoCAD instructor who runs the TD Vision U channel gives Claude control of AutoCAD and AutoCAD Architecture and grades the results like a drafting teacher: a floor plan and elevations redrawn from a PDF, two mechanical-part exercises, and a full 3D model of a one-bedroom house. The original video is about 38 minutes long, so I curated it into these segments and used AI to generate brief notes below the video. The original video is here: {link}.",
+  parts: [
+    {
+      id: "plan-from-pdf",
+      title: "Redrawing a set from a PDF",
+      blurb: "Claude redraws a small classroom building (plan, ceiling plan, elevations, sheets) from a PDF, and the presenter checks it line by line.",
+      segments: [
+        {
+          id: "prompt",
+          title: "The prompt: a drafting spec in plain language",
+          start: 51, end: 131.8,
+          notes:
+            "Notice how much of an office's drafting standard goes into the prompt: units, layers 'to industry standards', static blocks for doors and furniture, tag blocks with attributes, dimension and text rules, sheet size, the presenter's own title block, plot style and file naming. This is the same idea as keeping office standards as text files in the Claude for BIM tab: the clearer the written standard, the closer the result.",
+          terms: ["Layer", "Block", "Attribute", "Title block", "Plot style"]
+        },
+        {
+          id: "pdf-snapshots",
+          title: "It drew from pictures, not from the PDF's lines",
+          start: 351.8, end: 378,
+          notes:
+            "A useful detail about how it works. The presenter expected Claude to pull the vector lines out of the PDF and scale them. Instead it took screenshots of the sheets and redrew from the printed dimensions, much as a person would. The presenter suspects a different instruction might have changed that.",
+          terms: ["Vector"]
+        },
+        {
+          id: "layers-blocks",
+          title: "Layers and blocks it set up on its own",
+          start: 458.7, end: 616.6,
+          notes:
+            "With only 'use industry standards' as guidance, it made a full layer list with colors, lineweights, linetypes and a description for each layer, and turning layers off shows that dimensions, notes and room labels were each on the right one. Doors, cabinets and fixtures came in as blocks, and the window and door tags are attributed blocks you can type new values into. The presenter's verdict is that the plan linework looks clean.",
+          terms: ["Layer", "Block", "Attribute", "Reflected ceiling plan"]
+        },
+        {
+          id: "elevations",
+          title: "Elevations: where it fumbled",
+          start: 662.9, end: 744.2,
+          notes:
+            "This is where the problems show up. The roof floats above the wall instead of sitting on it, there are overlapping duplicate lines, a threshold seems to be missing, and some linework is not cleaned up the way it is on the original. Then the counterpoint: the whole 2D job took about an hour and a half, and the presenter asks whether you could have done all of it in that time.",
+          terms: ["Elevation"]
+        },
+        {
+          id: "dimensions",
+          title: "Dimensions are right; annotation is inconsistent",
+          start: 777.3, end: 888.2,
+          notes:
+            "The dimensions match the PDF and are not overridden, and the text and dimension sizes follow the prompt. Two weaker spots: the dimension strings initially sat on top of each other (easy to tidy by hand), and for leaders it sometimes used AutoCAD's multileader tool and sometimes just drew a line and an arrow. It also drew every roof pitch marker upside down compared with the original.",
+          terms: ["Multileader", "Pitch marker"]
+        },
+        {
+          id: "sheets",
+          title: "Finished sheets, title block and all",
+          start: 896.5, end: 971.6,
+          notes:
+            "It set up the sheets at the right size with the presenter's usual plot style, filled in the title block, and credited the original designer, 'drawn by Claude' and 'checked by' the presenter. The closing caution matters: the presenter would still go through it with a fine-tooth comb before sending it to anyone.",
+          terms: ["Title block", "Plot style"]
+        }
+      ]
+    },
+    {
+      id: "mechanical",
+      title: "3D to 2D and back again",
+      blurb: "Two classic drafting-class exercises on a machined part, checked dimension by dimension.",
+      segments: [
+        {
+          id: "iso-to-ortho",
+          title: "Isometric to orthographic: good views, wrong symbol",
+          start: 971.6, end: 1074,
+          notes:
+            "Given an isometric picture of a part, it produced the standard flat views with outlines, hidden lines, center lines and dimensions, and the presenter is genuinely impressed. But it drew the third-angle projection symbol even though the prompt asked for first angle (the views themselves were arranged correctly). A small, confident mistake like this is exactly why you check.",
+          terms: ["Isometric", "Orthographic", "First angle projection", "Hidden line"]
+        },
+        {
+          id: "ortho-check",
+          title: "Checking the numbers",
+          start: 1085.7, end: 1148.8,
+          notes:
+            "The presenter checks units (millimeters, as asked) and then dimension after dimension against the source, and they all match. Note the habit of checking that dimensions are not overridden, meaning the number shown is what the geometry really measures.",
+          terms: ["Dimension override"]
+        },
+        {
+          id: "ortho-to-3d",
+          title: "Orthographic to a 3D solid",
+          start: 1181.2, end: 1262.8,
+          notes:
+            "The reverse task: from flat views to a true 3D solid, in about 10 to 15 minutes. The overall sizes match and the solid looks right from each direction. The presenter calls it excellent but points out this was a simple part and wonders how it would handle a more complex one.",
+          terms: ["Solid modeling", "Orthographic"]
+        }
+      ]
+    },
+    {
+      id: "house",
+      title: "A whole house, and the verdict",
+      blurb: "Claude models a one-bedroom house in AutoCAD Architecture from a PDF set, then the presenter's takeaways.",
+      segments: [
+        {
+          id: "house-prompt",
+          title: "The task: model the house with real building objects",
+          start: 1376.5, end: 1480.6,
+          notes:
+            "Here the request is a 3D model, not drawings, built from smart building objects: walls, doors, windows, roof, slabs for floors and ceilings, named spaces, furniture blocks, a foundation taken from the section drawings, plus driveway, trees, car and ground. It also has to rotate the house to true north and set up a coordinate system so you can still work square to the front of the house. This is the closest thing in the video to what Revit does in the Claude for BIM tab.",
+          terms: ["AutoCAD Architecture", "AEC objects", "Space", "Slab", "UCS"]
+        },
+        {
+          id: "house-result",
+          title: "First look at the model",
+          start: 1518.2, end: 1607.8,
+          notes:
+            "One thing caught the presenter's eye: to find the rotation angle, it drew its own grid over the plan and measured. The model has the driveway, ground with a material, trees and a car the presenter could not trace to any library. Small misses: the driveway lost its curb and rounded corners.",
+          terms: []
+        },
+        {
+          id: "roof-fix",
+          title: "A roof glitch and a quick manual fix",
+          start: 1607.8, end: 1678,
+          notes:
+            "The roof edges have visible problems. The cause is that some edges were not set to plumb; the presenter fixes them in a few clicks. The interesting contrast: it did create a 1 by 10 slab edge style, which is what the presenter would do, yet missed this simple setting.",
+          terms: ["Slab edge", "Plumb"]
+        },
+        {
+          id: "house-details",
+          title: "An angle that is almost right, and the details",
+          start: 1689, end: 1766.9,
+          notes:
+            "The plan was rotated to 29.7 degrees where the drawing says 29.65. The presenter is firm that this is a real error: you cannot be approximate with angles, and the fix is to give Claude the exact value. The rest is good: spaces tagged with the right room names, one room split with a space divider, two custom coordinate systems, and furniture and fixture blocks placed.",
+          terms: ["Space", "UCS"]
+        },
+        {
+          id: "window-surprise",
+          title: "The window it got wrong in an interesting way",
+          start: 1823.8, end: 1896.2,
+          notes:
+            "Two judgment misses: a stove and microwave placed across a window, and a louvre window where the elevation shows a pivot window symbol. The presenter is not sure the AI understands what those symbols mean. Yet the way it made the window was clever: it modeled a 3D block and used it as the window's design.",
+          terms: ["Block"]
+        },
+        {
+          id: "section-pass",
+          title: "Elevations and a section from the model",
+          start: 1984.6, end: 2050.9,
+          notes:
+            "Because it built a real model, AutoCAD Architecture can generate elevations and a section from it. The section shows the foundation wall and compacted hardcore (crushed stone fill) under the slab. Apart from the angle and a few choices the presenter would have made differently (and could have specified), the verdict is a clear pass.",
+          terms: ["Section", "Elevation"]
+        },
+        {
+          id: "takeaways",
+          title: "How to work with it",
+          start: 2050.9, end: 2122.8,
+          notes:
+            "The practical advice: do not hand it a whole drawing set at once. Break the job into smaller tasks so each finishes faster and you can check it before building on it, and your instructions get sharper over time. The line worth remembering: you can only verify what you understand, so drafting knowledge matters more, not less. The Claude for BIM tab makes the same point about building up a model piece by piece.",
+          terms: []
+        },
+        {
+          id: "future",
+          title: "Will AI replace drafters and architects?",
+          start: 2157.4, end: 2262.6,
+          notes:
+            "The presenter's view: AI speeds up repetitive work, but a construction set also involves code compliance, engineering calculations and permitting, and a person is still needed at each step. The presenter knows of no jurisdiction that would permit a design done entirely by AI. The people who benefit most will be those who learn the tools and check the output with real professional judgment.",
+          terms: []
+        }
+      ]
+    }
+  ],
+  glossary: {
+    "Layer": "A named category in a CAD drawing (walls, dimensions, notes) with its own color and line style, which you can turn on or off.",
+    "Block": "A reusable drawing object in AutoCAD (a door, a chair, a tag) that you define once and insert many times.",
+    "Attribute": "A fillable text field inside a block, such as the number in a door tag.",
+    "Title block": "The bordered box on each sheet with project name, sheet number, dates and who drew and checked it.",
+    "Plot style": "The settings that control how lines print (colors, weights); 'monochrome CTB' prints everything in black.",
+    "Vector": "Drawing data stored as actual lines and curves with coordinates, as opposed to a picture made of pixels.",
+    "Reflected ceiling plan": "A plan of the ceiling as if seen in a mirror on the floor, showing lights, fans and ceiling features.",
+    "Elevation": "A flat drawing of one side of a building or object, seen straight on.",
+    "Section": "A drawing of a building as if sliced through, showing what is inside the walls, floors and foundation.",
+    "Multileader": "AutoCAD's proper tool for a note with an arrow pointing at something, which keeps arrow and text linked.",
+    "Pitch marker": "The small triangle symbol on an elevation that shows a roof's slope.",
+    "Isometric": "A 3D-looking drawing of an object seen from a corner, with all three sides visible at once.",
+    "Orthographic": "A set of flat views of an object (front, top, side), each seen straight on, as used in technical drawings.",
+    "First angle projection": "One of two conventions for arranging orthographic views on a sheet (the other is third angle), marked with a small cone symbol.",
+    "Hidden line": "A dashed line showing an edge that is behind something and would not be visible from that view.",
+    "Dimension override": "Typing a number into a dimension instead of letting it measure the geometry, which can hide drawing errors.",
+    "Solid modeling": "Building true 3D objects with volume, rather than just lines or surfaces.",
+    "AutoCAD Architecture": "A version of AutoCAD with building-specific tools: walls, doors, windows and roofs that know what they are.",
+    "AEC objects": "The smart building objects in AutoCAD Architecture (walls, doors, slabs, spaces), as opposed to plain lines.",
+    "Space": "A room object in AutoCAD Architecture that carries a name and area and can be tagged.",
+    "Slab": "A flat AutoCAD Architecture object used for floors, ceilings and roof planes.",
+    "Slab edge": "The profile applied to the edge of a slab, such as a fascia board on a roof.",
+    "Plumb": "Exactly vertical; here, a setting that makes a roof slab's edges cut vertically.",
+    "UCS": "User coordinate system: a custom set of drawing axes, here turned to match the rotated house so you can work square to it."
+  }
+};
+
+window.LESSONS.push(window.LESSON);
+// One lesson: a YouTube video cut down to a list of segments, each with notes.
+// Times are seconds into the original video. Cut points were picked from the
+// auto-generated captions, so they can be off by a second or two; use author
+// mode in the player to tighten them.
+window.LESSON = {
+  id: "architect-uses-ai",
+  tab: "An architect's daily use",
+  title: "How a practicing architect uses AI day to day",
+  videoId: "ojcWIL1pgz4",
+  source: {
+    title: "AI for Architects - How I Actually Use It (2026)",
+    channel: "Architect Russell",
+    url: "https://www.youtube.com/watch?v=ojcWIL1pgz4",
+    length: "13:04"
+  },
+  intro:
+    "A RIBA chartered architect practicing in Tanzania walks through how they actually use ChatGPT on real, built projects, from design critique and concept sketches to renders, regulations and drawings. The original video is about 13 minutes long, so I curated it into these segments and used AI to generate brief notes below the video. The original video is here: {link}.",
+  parts: [
+    {
+      id: "design",
+      title: "Early design: opinions, concepts and options",
+      blurb: "Using a chat assistant as a sounding board and an idea generator while the design is still loose.",
+      segments: [
+        {
+          id: "second-opinion",
+          title: "A second opinion on a facade",
+          start: 13.2, end: 57.2,
+          notes:
+            "The presenter uses one general tool (ChatGPT) rather than a stack of specialized apps. The first use is critique: upload an image of a facade and ask what it thinks, the way you might ask a design director. The answer is the kind of comment a colleague would make (the arch feels heavy against the window grid, check the proportions), which is useful as a prompt for your own judgment rather than a verdict.",
+          terms: ["ChatGPT", "Facade"]
+        },
+        {
+          id: "concept",
+          title: "From a sketch and a massing model to a concept",
+          start: 66.5, end: 168.3,
+          notes:
+            "The input is the presenter's own work: a concept sketch (a wave theme taken from the nearby sea) plus a basic massing model built from the client's areas and floor counts. The AI image got the building size and floors only roughly right, but it was useful inspiration, and you can see how the real project developed from it. In a second example it produced about 100 thumbnail sketches, of which the presenter kept two, so sorting the output still takes real time. Note the advice on prompts: just explain in plain English what you want.",
+          terms: ["Massing model", "Site analysis", "Thumbnail sketch", "Prompt"]
+        },
+        {
+          id: "options",
+          title: "Twenty design options on one screen",
+          start: 168.3, end: 219.6,
+          notes:
+            "The presenter calls this a game changer: instead of asking for one design, ask for 20 options in a single image. Most were poor, but one had a corner arch that became the arched front of the real design. The point to take away is the division of labor: the AI generates options quickly, and your experience decides what is buildable and appropriate for the place.",
+          terms: []
+        },
+        {
+          id: "materials",
+          title: "Material and detail palettes, and their limits",
+          start: 219.6, end: 270.9,
+          notes:
+            "ChatGPT is used to propose color palettes, facade materials and details such as columns and ceilings. It produces a lot of weak options, so the presenter collects the images and picks the best by hand, and still finishes work in Photoshop. Listen for the caution: these are pictures for concepts, not construction information.",
+          terms: ["Material palette", "Photoshop", "Construction information"]
+        }
+      ]
+    },
+    {
+      id: "images",
+      title: "Presentation images",
+      blurb: "Turning drawings and models into presentable images, and fixing what the AI gets wrong.",
+      segments: [
+        {
+          id: "plan-images",
+          title: "It starts from your own drawing",
+          start: 270.9, end: 316.9,
+          notes:
+            "A hand-drawn master plan sketch becomes a presentable image, but only after it was drawn properly in CAD and Revit; the AI adds finishing touches. You can ask it for advice on layout, but it will not place service roads and paving exactly where you want them. The design still comes from you.",
+          terms: ["Master plan", "CAD", "Revit"]
+        },
+        {
+          id: "model-renders",
+          title: "Rendering from a saved model view",
+          start: 315.5, end: 364.4,
+          notes:
+            "The workflow: screenshot the model or do a quick render, then ask ChatGPT to add detail, people and so on. A practical tip is to save the view in Revit so every new screenshot has exactly the same frame. The presenter notes that the first image is usually good, and the time goes into small edits afterward.",
+          terms: ["Render", "Revit"]
+        },
+        {
+          id: "render-update",
+          title: "Updating an old render to match a changed design",
+          start: 364.2, end: 460.6,
+          notes:
+            "A useful real example: an old, polished render no longer matched the design, which had been mirrored and had a different gap between buildings. Giving ChatGPT the old render plus a bare 3D view of the new design got most of the way there. It would not add the gold coping or get the curve of the sails right, so those were fixed in Photoshop, with the image sometimes sent back to the AI afterward. Expect this back and forth for fine details.",
+          terms: ["Coping", "Photoshop"]
+        },
+        {
+          id: "soften",
+          title: "Tip: turn the contrast down",
+          start: 460.4, end: 500.6,
+          notes:
+            "AI images tend to have harsh, bold colors that look fake. The presenter lowers the contrast in Photoshop so the image is softer, closer to the renders you see in architecture journals, and gives the client less to criticize.",
+          terms: ["Contrast", "Photoshop"]
+        }
+      ]
+    },
+    {
+      id: "limits",
+      title: "Where it falls short",
+      blurb: "Regulations, construction drawings and BIM: the stages where precision and responsibility matter.",
+      segments: [
+        {
+          id: "regulations",
+          title: "Regulations: know where to look yourself",
+          start: 537.5, end: 614.0,
+          notes:
+            "The presenter has had little luck asking ChatGPT for specific code clauses, even after uploading the regulation PDFs, and finds the answers hard to trust. The real skill is knowing which regulation applies and where to look in it, and going to the actual code is usually quicker. The Claude for BIM tab makes a related point: long PDFs work poorly as reference material for AI, and short plain-text files work better.",
+          terms: ["Building regulations", "PDF"]
+        },
+        {
+          id: "construction-bim",
+          title: "Construction drawings and BIM",
+          start: 613.9, end: 693.6,
+          notes:
+            "AI is not used for construction drawings, because the architect takes responsibility and that cannot be handed to a computer. The presenter sees BIM automation as speeding up documentation, not design, and says most time goes into editing and revising existing drawings and models. The hoped-for next step is an agent that models in Revit while you do something else; the Claude for BIM tab shows an early version of exactly that, including how it handles checking and accountability.",
+          terms: ["Construction drawings", "BIM", "Documentation", "Agent", "Revit"]
+        },
+        {
+          id: "where-time-goes",
+          title: "What got faster, and what did not",
+          start: 693.4, end: 766.6,
+          notes:
+            "A fair summary of the whole video. Concept work, sketches, renders and presentation images are all quicker now, and the presenter says it feels like having many more people on staff. Construction is different: every dimension has to be right, so AI helps less there, and the presenter thinks that may keep architects in demand. The closing line sums up the view: AI assists the process rather than replacing it.",
+          terms: []
+        }
+      ]
+    }
+  ],
+  glossary: {
+    "ChatGPT": "OpenAI's chat assistant. You type or talk to it and can upload images and files, but it does not act inside your other software.",
+    "Facade": "The outside face of a building, especially its front.",
+    "Massing model": "A simple 3D block model showing a building's overall size and shape, without detail.",
+    "Site analysis": "Early study of a site: sun, views, access, neighbors, climate and so on.",
+    "Thumbnail sketch": "A small, quick sketch used to explore an idea before developing it.",
+    "Prompt": "The instruction or question you type to an AI.",
+    "Material palette": "The set of materials and colors chosen to go together on a project.",
+    "Photoshop": "Adobe's image editing program, widely used to touch up renders.",
+    "Construction information": "Drawings and specifications precise enough to build from.",
+    "Master plan": "A plan for the layout of a whole site or group of buildings: buildings, roads, landscaping.",
+    "CAD": "Computer-aided design: drawing software such as AutoCAD, mostly used for 2D drawings.",
+    "Revit": "Autodesk's main BIM program: you build a 3D model of the building made of real objects (walls, doors, beams) and the drawings come out of it.",
+    "Render": "A realistic image of a design produced from a 3D model.",
+    "Coping": "The cap or trim along the top edge of a wall or similar element.",
+    "Contrast": "How far apart the lightest and darkest parts of an image are. Lower contrast looks softer.",
+    "Building regulations": "The legal rules a building must meet, such as stair dimensions, fire safety and access. Which set applies depends on where you are.",
+    "PDF": "A fixed-layout document file. Easy for people to read, harder for AI to search reliably.",
+    "Construction drawings": "The detailed, dimensioned drawings a contractor builds from.",
+    "BIM": "Building information modeling: designing with a 3D model of real building objects that also holds data, rather than separate 2D drawings.",
+    "Documentation": "Producing and revising the drawings and schedules that describe a design.",
+    "Agent": "An AI that can take actions in your software (open files, change a model, send an email), not only chat."
+  }
+};
+
+window.LESSONS.push(window.LESSON);
+</script>
+<script>
+{
+const LESSONS = window.LESSONS;
+let LESSON, KEY, SEEN, edits, all, segs, seen;
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+};
+
+const authorEl = document.getElementById("author");
+const authoring = () => !!(authorEl && authorEl.open);
+
+// Make one lesson current. Saved author edits are applied on top of the
+// lesson file; the shared viewer file has edits baked in, so it ignores them.
+// "all" is every clip; "segs" is the flow being played. Clips marked
+// demoted are left out of the flow unless author mode is open.
+function useLesson(L){
+  LESSON = L; KEY = "lesson-edits:" + L.id; SEEN = "lesson-seen:" + L.id;
+  edits = window.VIEWER ? {} : store.get(KEY, {});
+  all = [];
+  L.parts.forEach((p, pi) => p.segments.forEach(s => {
+    Object.assign(s, edits[s.id] || {});
+    all.push(Object.assign(s, { part: pi }));
+  }));
+  segs = authoring() ? all.slice() : all.filter(s => !s.demoted);
+  if (!segs.length) segs = all.slice();
+  seen = new Set(store.get(SEEN, []));
+}
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = t => { t = Math.max(0, Math.round(t)); const h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = t%60;
+  return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + String(s).padStart(2,"0") };
+const parse = v => { const p = String(v).trim().split(":").map(Number); if (p.some(isNaN)) return null; return p.reduce((a, x) => a*60 + x, 0) };
+const len = s => Math.max(1, s.end - s.start);
+const offsets = () => { let o = 0; return segs.map(s => { const r = o; o += len(s); return r }) };
+const total = () => segs.reduce((a, s) => a + len(s), 0);
+const ytUrl = t => "https://www.youtube.com/watch?v=" + LESSON.videoId + "&t=" + Math.floor(t) + "s";
+
+let cur = 0, player = null, ready = false, playing = false, tick = null;
+
+function renderHeader(){
+  $("tabs").innerHTML = LESSONS.map(L =>
+    '<button type="button" role="tab" data-lesson="' + esc(L.id) + '" aria-selected="' + (L === LESSON) + '">' + esc(L.tab || L.title) + "</button>").join("");
+  $("src").innerHTML = 'From <a href="' + esc(LESSON.source.url) + '">' + esc(LESSON.source.title) + "</a> · " + esc(LESSON.source.channel) + " · " + esc(LESSON.source.length) + " original";
+  $("title").textContent = LESSON.title;
+  // "{link}" in the intro becomes a link to the original video.
+  $("intro").innerHTML = LESSON.intro.split("{link}").map(esc).join('<a href="' + esc(LESSON.source.url) + '">' + esc(LESSON.source.title) + "</a>");
+  document.title = LESSON.title;
+}
+
+// Switch to another lesson's tab, cueing its video without playing it.
+function switchLesson(L, clip){
+  if (L !== LESSON){
+    if (ready) player.pauseVideo();
+    useLesson(L); cur = 0;
+    if (ready) player.cueVideoById({ videoId: L.videoId, startSeconds: segs[0].start });
+    $("cover").hidden = false; playing = false;
+    renderHeader();
+  }
+  const i = clip ? segs.findIndex(s => s.id === clip) : -1;
+  cur = Math.max(0, i);
+  render();
+  history.replaceState(null, "", "#" + LESSON.id + (i >= 0 ? "/" + clip : ""));
+}
+$("tabs").onclick = e => { const b = e.target.closest("button[data-lesson]");
+  if (b) switchLesson(LESSONS.find(L => L.id === b.dataset.lesson)) };
+
+function renderList(){
+  const authorOn = authoring();
+  $("list").innerHTML = LESSON.parts.map((p, pi) => {
+    const items = segs.map((s, i) => [s, i]).filter(([s]) => s.part === pi);
+    if (!items.length) return "";
+    return "<h3>" + esc(p.title) + "</h3><p class=\"blurb\">" + esc(p.blurb) + "</p><ol>" +
+      items.map(([s, i]) =>
+        '<li class="' + (i === cur ? "on " : "") + (seen.has(s.id) ? "seen " : "") + (s.demoted ? "cut" : "") + '">' +
+        '<button type="button" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(s.title) +
+        (s.demoted ? ' <em>left out</em>' : "") + '</span><span class="d">' + fmt(len(s)) + "</span></button>" +
+        (authorOn ? '<button type="button" class="tog" data-cut="' + esc(s.id) + '">' + (s.demoted ? "Restore" : "Leave out") + "</button>" : "") +
+        "</li>").join("") + "</ol>";
+  }).join("");
+  const shown = all.filter(s => !s.demoted);
+  const t = shown.reduce((a, s) => a + len(s), 0), out = all.length - shown.length;
+  $("total").textContent = shown.length + " clips · " + fmt(t) + " of the original " + LESSON.source.length +
+    (out ? " · " + out + " left out" + (authorOn ? " (shown while authoring)" : "") : "");
+  $("coverInfo").textContent = shown.length + " clips, " + fmt(t) + " total";
+}
+
+// Rebuild the flow, keeping the current clip if it is still in it,
+// otherwise moving to the next clip that is.
+function rebuild(){
+  const id = segs[cur]?.id, at = all.findIndex(s => s.id === id);
+  segs = authoring() ? all.slice() : all.filter(s => !s.demoted);
+  if (!segs.length) segs = all.slice();
+  let i = segs.findIndex(s => s.id === id);
+  if (i < 0) i = Math.max(0, segs.findIndex(s => all.indexOf(s) > at));
+  cur = i;
+  render();
+}
+
+function setDemoted(id, v){
+  const s = all.find(x => x.id === id); if (!s) return;
+  s.demoted = v;
+  edits[id] = Object.assign(edits[id] || {}, { demoted: v }); store.set(KEY, edits);
+  rebuild();
+}
+
+function renderTrack(){
+  const t = total();
+  $("track").innerHTML = segs.map((s, i) =>
+    '<div class="seg' + (s.part ? " b" : "") + (s.demoted ? " cut" : "") + (i === cur ? " on" : "") + '" style="flex:' + len(s) / t + ' 0 0" title="' + esc((i+1) + ". " + s.title) + '"><i></i></div>').join("");
+}
+
+function renderNow(){
+  const s = segs[cur], p = LESSON.parts[s.part];
+  $("where").textContent = p.title + " · clip " + (cur + 1) + " of " + segs.length + " · original " + fmt(s.start) + "–" + fmt(s.end);
+  $("segTitle").textContent = s.title;
+  $("segNotes").textContent = s.notes || "";
+  $("segTerms").innerHTML = (s.terms || []).filter(k => LESSON.glossary[k]).map(k =>
+    '<div class="term"><b>' + esc(k) + "</b>" + esc(LESSON.glossary[k]) + "</div>").join("");
+  $("segYt").href = ytUrl(s.start);
+  if (!authorEl) return;
+  $("aStart").value = fmt(s.start); $("aEnd").value = fmt(s.end);
+  $("aTitle").value = s.title; $("aNotes").value = s.notes || "";
+  $("aCut").checked = !!s.demoted;
+  $("where").textContent += s.demoted ? " · left out of the main flow" : "";
+}
+
+function renderAll(){
+  const shown = all.filter(s => !s.demoted);
+  $("allBody").innerHTML = LESSON.parts.map((p, pi) => {
+    const items = shown.filter(s => s.part === pi);
+    if (!items.length) return "";
+    return "<h3>" + esc(p.title) + "</h3>" + items.map(s =>
+      "<article><h4>" + (shown.indexOf(s) + 1) + ". " + esc(s.title) + "</h4><p>" + esc(s.notes || "") + "</p>" +
+      '<a href="' + esc(ytUrl(s.start)) + '" target="_blank" rel="noopener">Watch on YouTube from ' + fmt(s.start) + " to " + fmt(s.end) + " ↗</a></article>").join("");
+  }).join("");
+}
+
+function render(){ renderList(); renderTrack(); renderNow(); renderAll(); updateTime() }
+
+function updateTime(){
+  const s = segs[cur];
+  const ct = ready ? player.getCurrentTime() : s.start;
+  const into = Math.min(len(s), Math.max(0, ct - s.start));
+  const done = offsets()[cur] + into;
+  $("time").textContent = fmt(done) + " / " + fmt(total());
+  const bars = $("track").children;
+  for (let i = 0; i < bars.length; i++)
+    bars[i].firstChild.style.width = (i < cur ? 100 : i > cur ? 0 : into / len(s) * 100) + "%";
+}
+
+function go(i, offset = 0, autoplay = true){
+  if (i < 0 || i >= segs.length) return;
+  const changed = i !== cur; cur = i;
+  if (ready){
+    player.seekTo(segs[i].start + offset, true);
+    // seekTo starts an unstarted YouTube video, so pause explicitly when not autoplaying.
+    if (autoplay) player.playVideo(); else player.pauseVideo();
+  }
+  if (changed) render(); else { renderTrack(); updateTime() }
+  history.replaceState(null, "", "#" + LESSON.id + "/" + segs[i].id);
+}
+
+function markSeen(){ seen.add(segs[cur].id); store.set(SEEN, [...seen]) }
+
+function poll(){
+  if (!ready) return;
+  const t = player.getCurrentTime(), s = segs[cur];
+  if (playing && t >= s.end - 0.1){
+    markSeen();
+    if (cur + 1 < segs.length) go(cur + 1);
+    else { player.pauseVideo(); player.seekTo(s.end, true); renderList() }
+    return;
+  }
+  // If the viewer lands outside the clip (e.g. keyboard seek), pull back in.
+  if (playing && t < s.start - 1) player.seekTo(s.start, true);
+  updateTime();
+}
+
+// YouTube player
+window.onYouTubeIframeAPIReady = () => {
+  player = new YT.Player("yt", {
+    videoId: LESSON.videoId,
+    playerVars: { controls: 0, rel: 0, modestbranding: 1, playsinline: 1, disablekb: 1, start: Math.floor(segs[cur].start) },
+    events: {
+      onReady(){ ready = true; updateTime() },
+      onError(){ showEmbedProblem() },
+      onStateChange(e){
+        playing = e.data === YT.PlayerState.PLAYING;
+        $("playIcon").setAttribute("d", playing ? "M6 5h4v14H6zm8 0h4v14h-4z" : "M8 5v14l11-7z");
+        $("play").setAttribute("aria-label", playing ? "Pause" : "Play");
+        if (playing) $("cover").hidden = true;
+        if (e.data === YT.PlayerState.ENDED && cur + 1 < segs.length){ markSeen(); go(cur + 1) }
+      }
+    }
+  });
+  tick = setInterval(poll, 200);
+};
+const tag = document.createElement("script");
+tag.src = "https://www.youtube.com/iframe_api";
+document.body.appendChild(tag);
+
+// Some ways of opening the page (for example as a file on disk) stop
+// YouTube from playing embedded video. Then point to YouTube itself.
+function showEmbedProblem(){
+  const c = $("cover"); c.hidden = false;
+  c.innerHTML = '<p class="msg">The video can\'t play inside this page here. Use <b>Open this clip on YouTube</b> below the video, or the links under <b>All clips and notes</b>. Each opens at the right moment.</p>';
+}
+
+// Controls
+$("start").onclick = () => { $("cover").hidden = true; go(cur, 0) };
+$("play").onclick = () => { if (!ready) return; $("cover").hidden = true;
+  if (playing) player.pauseVideo(); else { const t = player.getCurrentTime(), s = segs[cur];
+    if (t < s.start || t >= s.end - 0.2) player.seekTo(s.start, true); player.playVideo() } };
+$("prev").onclick = () => { const into = ready ? player.getCurrentTime() - segs[cur].start : 0;
+  go(into > 3 || cur === 0 ? cur : cur - 1) };
+$("next").onclick = () => { markSeen(); go(cur + 1) };
+// Move by d seconds within the cut, crossing into the neighbouring clip
+// when the jump runs past the current clip's start or end.
+function skip(d){
+  if (!ready) return;
+  const offs = offsets(), s = segs[cur];
+  const into = Math.min(len(s), Math.max(0, player.getCurrentTime() - s.start));
+  const x = Math.min(total() - 0.5, Math.max(0, offs[cur] + into + d));
+  let i = segs.length - 1; while (i > 0 && offs[i] > x) i--;
+  if (i === cur) player.seekTo(s.start + (x - offs[i]), true);
+  else { if (i > cur) markSeen(); go(i, x - offs[i], playing) }
+  updateTime();
+}
+$("back").onclick = () => skip(-10);
+$("fwd5").onclick = () => skip(5);
+$("fwd10").onclick = () => skip(10);
+$("rate").onchange = e => ready && player.setPlaybackRate(Number(e.target.value));
+$("mute").onclick = () => { if (!ready) return; if (player.isMuted()){ player.unMute(); $("mute").textContent = "Mute" } else { player.mute(); $("mute").textContent = "Unmute" } };
+$("full").onclick = () => { const st = $("stage");
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (st.requestFullscreen || st.webkitRequestFullscreen).call(st);
+  } catch {} };
+$("list").onclick = e => {
+  const t = e.target.closest("button[data-cut]");
+  if (t){ setDemoted(t.dataset.cut, !all.find(s => s.id === t.dataset.cut).demoted); return }
+  const b = e.target.closest("button[data-i]"); if (b){ $("cover").hidden = true; go(Number(b.dataset.i)) } };
+
+function seekTrack(e){
+  const r = $("track").getBoundingClientRect();
+  const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * total();
+  const offs = offsets();
+  let i = segs.length - 1; while (i > 0 && offs[i] > x) i--;
+  $("cover").hidden = true;
+  go(i, Math.min(len(segs[i]) - 0.5, x - offs[i]), true);
+}
+$("track").onpointerdown = seekTrack;
+
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input,textarea,select")) return;
+  if (e.key === " " || e.key === "k"){ e.preventDefault(); $("play").click() }
+  else if (e.key === "ArrowRight" || e.key === "n") $("next").click();
+  else if (e.key === "ArrowLeft" || e.key === "p") $("prev").click();
+  else if (e.key === "j") skip(-10);
+  else if (e.key === "l") skip(10);
+});
+
+
+$("allnotes").open = false;
+// Start at the lesson and clip named in the address, if any. Addresses look
+// like #lesson/clip or #lesson; a bare #clip (older links) is also accepted.
+function fromHash(){
+  const [a, b] = decodeURIComponent(location.hash.slice(1)).split("/");
+  let L = LESSONS.find(x => x.id === a), clip = b;
+  if (!L){ L = LESSONS.find(x => x.parts.some(p => p.segments.some(s => s.id === a))); clip = a }
+  return { L: L || LESSONS[0], clip };
+}
+const init = fromHash();
+useLesson(init.L);
+cur = Math.max(0, segs.findIndex(s => s.id === init.clip));
+renderHeader();
+render();
+addEventListener("hashchange", () => {
+  const h = fromHash();
+  if (h.L !== LESSON) switchLesson(h.L, h.clip);
+  else { const i = segs.findIndex(s => s.id === h.clip); if (i >= 0 && i !== cur) go(i, 0, playing) }
+});
+}
+</script>
 </body>
 </html>
